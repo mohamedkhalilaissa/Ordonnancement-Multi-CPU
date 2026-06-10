@@ -1,156 +1,228 @@
+#include <algorithm>
+#include <cctype>
+#include <cstdlib>
+#include <iomanip>
 #include <iostream>
-#include "Processus.h"
+#include <stdexcept>
 #include <string>
-#include<vector>
-#include "FCFS.h"
-#include "SJF.h"
-#include "RR.h"
-#include "RR.h"
+#include <vector>
 
-using namespace std;
-int main(int argc, const char * argv[]) {
-   string algo;
-    cout<< "please select the scheduling algo that you wish to use "<<endl;
-    cout<<"FCFS , SJF or RR \n";
-    cin>>algo;
-    transform(algo.begin(), algo.end(), algo.begin(), ::toupper);
-    // AT: arrival time 
-   // ET : execution time 
-    
-    vector<vector<int> > info ; // on crée un vecteur pour storer les données <(AT,ET)>
-    string file;                 // le chemin du fichier
-    cout << "Enter the file name: ";
-    cin >> file;
-    int  nbr_proc =Processus::get_numb_proc(file); // détermine le nombre des processus
-    info=Processus::valeurs(nbr_proc,file );
-    Processus* objs = new Processus[nbr_proc]; // création de n objets
-    
-    for (int i =0 ; i<nbr_proc ; i++)  // une boucle pour affecter les valeurs AT et ET aux objets
-    {
-        objs[i].AT= info[i][0];
-        objs[i].ET= info[i][1];
-        string a= to_string(i+1);
-        objs[i].name= "p"+a;// on nomme les processus P(i)
+#include "Processus.h"
+#include "Scheduler.h"
+
+namespace {
+
+std::string trim(const std::string& value) {
+    std::string::size_type first = 0;
+    while (first < value.size() &&
+           std::isspace(static_cast<unsigned char>(value[first]))) {
+        first++;
     }
-    vector<Processus> proc; // on store les objets dans un vecteur
-    for(int i =0; i<nbr_proc; i++)
-        proc.push_back(objs[i]);
-    if (algo=="FCFS")
-    {
-                            vector<Processus> result;   // pour storer le résultat de la fonction p_FCFS()
-                            result=FCFS::p_FCFS(proc,nbr_proc);
-                            for (int i=0 ; i<result.size();i++) //boucle pour l'affichage du résultat
-                            {   for(int j =0 ;j<result[i].ET;j++)
-                                cout<<result[i].name<<" ";
-            
-            
-                            }
+
+    std::string::size_type last = value.size();
+    while (last > first &&
+           std::isspace(static_cast<unsigned char>(value[last - 1]))) {
+        last--;
     }
-    
-    
-    
-    
-    if (algo=="SJF")
-    {
-        
-                    vector<Processus> file_attente;
-                    vector<Processus> proc_trie_AT;
-        
 
-                    proc_trie_AT=FCFS::p_FCFS(proc,nbr_proc  ); // on trie les processus selon le temps d'arrivé
-                   int counter = proc_trie_AT[0].AT;
+    return value.substr(first, last - first);
+}
 
-                    for (int i = 0; i<nbr_proc; i++)
-                        
-                    {
-// si la file d'attente contient plus de deux element, on trie les objet selon ET
-                                    if (file_attente.size()>=2)
-                                    {
-                                        size_t size_fille_attente= file_attente.size();
-                                        
-                                        file_attente= SJF::p_SJF(file_attente,(int)size_fille_attente );
-                                    }
-                        
-                        
-                                    if(file_attente.size()==0 )
-                                    {
-                        
-                                                for (int j=0; j<proc_trie_AT[i].ET;j++)
-                                                {
-                                                                cout<<proc_trie_AT[i].name<<" ";
-                                                                counter++;
-                                                                for (int s=0; s<nbr_proc;s++)
-                                                                {
-                                                                    if (proc_trie_AT[s].AT==counter)
-                                                                    {//entrée des processus
-                                                                        file_attente.push_back(proc_trie_AT[s]);
-                                                                        
+std::string uppercase(std::string value) {
+    std::transform(value.begin(), value.end(), value.begin(),
+                   [](unsigned char character) {
+                       return static_cast<char>(std::toupper(character));
+                   });
+    return value;
+}
 
-                                                                    }
-
-                                                                
-                                                                 }
-                                                    
-                                                    
-                                                };
-                                                proc_trie_AT.erase(proc_trie_AT.begin());
-                                        
-                                     }
-                        
-                        
-                        if (file_attente.size()>=2)
-                        {
-                            size_t size_fille_attente= file_attente.size();
-                            
-                            file_attente= SJF::p_SJF(file_attente,(int)size_fille_attente );
-                        }
-                        
-
-                        
-                        
-                        
-                        if(file_attente.size()!=0)
-                                    {
-                                    
-                            
-                                                for (int j=0; j<file_attente[0].ET;j++)
-                                                {
-                                                    cout<<file_attente[0].name<<" ";
-                                                    counter++;
-                                                    for (int s=0; s<nbr_proc;s++)
-                                                    {
-                                                        if (proc_trie_AT[s].AT==counter)
-                                                            // procesuus entrant
-                                                            
-                                                        {file_attente.push_back(proc_trie_AT[s]);
-                                                            
-
-                                                        }
-                                                        
-                                                    }
-                                                    
-                                                    
-                                                 }
-                                        
-                                                 file_attente.erase(file_attente.begin());
-                                 }
-                        }
-
-                }
-    
-    if (algo=="RR")
-        
-        
-        
-    {
-        
-        vector<string> results; //
-        int Q; // le quantum
-        cout<<"enter le quantum "<<endl;
-        cin>>Q;
-        results=RR::p_RR(proc, nbr_proc, Q); // on stock les resultats de la fonction p_RR dans resutlts
-        for (int i=0; i<results.size();i++)
-            cout<<results[i];
-        
+bool parse_algorithm(const std::string& value, SchedulingAlgorithm& algorithm) {
+    const std::string normalized = uppercase(trim(value));
+    if (normalized == "FCFS") {
+        algorithm = SchedulingAlgorithm::FCFS;
+        return true;
     }
-    return 0;}
+    if (normalized == "SJF") {
+        algorithm = SchedulingAlgorithm::SJF;
+        return true;
+    }
+    if (normalized == "RR") {
+        algorithm = SchedulingAlgorithm::RR;
+        return true;
+    }
+    return false;
+}
+
+bool parse_positive_integer(const std::string& value, int& result) {
+    const std::string normalized = trim(value);
+    if (normalized.empty()) {
+        return false;
+    }
+
+    try {
+        std::size_t parsed_characters = 0;
+        result = std::stoi(normalized, &parsed_characters);
+        return parsed_characters == normalized.size() && result > 0;
+    } catch (const std::invalid_argument&) {
+        return false;
+    } catch (const std::out_of_range&) {
+        return false;
+    }
+}
+
+void print_usage(const char* executable_name) {
+    std::cout << "Usage:\n"
+              << "  " << executable_name
+              << " <FCFS|SJF> <process-file> <cpu-count>\n"
+              << "  " << executable_name
+              << " RR <process-file> <cpu-count> <quantum>\n"
+              << "  " << executable_name
+              << "              (interactive mode)\n";
+}
+
+void print_schedule(const ScheduleResult& result) {
+    const std::size_t slot_count =
+        result.cpu_timelines.empty() ? 0 : result.cpu_timelines[0].size();
+    std::size_t cell_width = 4;
+
+    if (slot_count > 0) {
+        const int end_time =
+            result.start_time + static_cast<int>(slot_count) - 1;
+        cell_width = std::max(cell_width, std::to_string(end_time).size() + 1);
+    }
+
+    for (std::size_t cpu = 0; cpu < result.cpu_timelines.size(); cpu++) {
+        for (std::size_t slot = 0; slot < result.cpu_timelines[cpu].size();
+             slot++) {
+            cell_width = std::max(cell_width,
+                                  result.cpu_timelines[cpu][slot].size() + 1);
+        }
+    }
+
+    std::cout << "\nEach column represents one unit of execution time.\n";
+    std::cout << std::left << std::setw(8) << "Time";
+    for (std::size_t slot = 0; slot < slot_count; slot++) {
+        std::cout << std::setw(static_cast<int>(cell_width))
+                  << result.start_time + static_cast<int>(slot);
+    }
+    std::cout << '\n';
+
+    for (std::size_t cpu = 0; cpu < result.cpu_timelines.size(); cpu++) {
+        std::cout << std::left << std::setw(8)
+                  << ("CPU " + std::to_string(cpu + 1));
+        for (std::size_t slot = 0; slot < result.cpu_timelines[cpu].size();
+             slot++) {
+            std::cout << std::setw(static_cast<int>(cell_width))
+                      << result.cpu_timelines[cpu][slot];
+        }
+        std::cout << '\n';
+    }
+}
+
+int run_simulation(const std::string& algorithm_text,
+                   const std::string& file_path,
+                   const std::string& cpu_count_text,
+                   const std::string& quantum_text) {
+    SchedulingAlgorithm algorithm = SchedulingAlgorithm::FCFS;
+    if (!parse_algorithm(algorithm_text, algorithm)) {
+        std::cerr << "Unknown scheduling algorithm: " << algorithm_text << '\n';
+        return EXIT_FAILURE;
+    }
+
+    int cpu_count = 0;
+    if (!parse_positive_integer(cpu_count_text, cpu_count)) {
+        std::cerr << "The number of CPUs must be a positive integer.\n";
+        return EXIT_FAILURE;
+    }
+
+    int quantum = 1;
+    if (algorithm == SchedulingAlgorithm::RR &&
+        !parse_positive_integer(quantum_text, quantum)) {
+        std::cerr << "The Round Robin quantum must be a positive integer.\n";
+        return EXIT_FAILURE;
+    }
+
+    std::vector<Processus> processes;
+    std::string error_message;
+    if (!load_processes(file_path, processes, error_message)) {
+        std::cerr << error_message << '\n';
+        return EXIT_FAILURE;
+    }
+
+    try {
+        const ScheduleResult result =
+            Scheduler::simulate(processes, cpu_count, algorithm, quantum);
+        print_schedule(result);
+    } catch (const std::exception& error) {
+        std::cerr << error.what() << '\n';
+        return EXIT_FAILURE;
+    }
+
+    return EXIT_SUCCESS;
+}
+
+int run_interactive() {
+    std::string algorithm;
+    std::string file_path;
+    std::string cpu_count;
+    std::string quantum = "1";
+
+    std::cout << "Scheduling algorithm (FCFS, SJF, or RR): ";
+    if (!std::getline(std::cin, algorithm)) {
+        return EXIT_FAILURE;
+    }
+
+    std::cout << "Process file: ";
+    if (!std::getline(std::cin, file_path)) {
+        return EXIT_FAILURE;
+    }
+
+    std::cout << "Number of CPUs: ";
+    if (!std::getline(std::cin, cpu_count)) {
+        return EXIT_FAILURE;
+    }
+
+    if (uppercase(trim(algorithm)) == "RR") {
+        std::cout << "Quantum: ";
+        if (!std::getline(std::cin, quantum)) {
+            return EXIT_FAILURE;
+        }
+    }
+
+    return run_simulation(algorithm, file_path, cpu_count, quantum);
+}
+
+} // namespace
+
+int main(int argc, char* argv[]) {
+    if (argc == 1) {
+        return run_interactive();
+    }
+
+    if (argc == 2 &&
+        (std::string(argv[1]) == "--help" || std::string(argv[1]) == "-h")) {
+        print_usage(argv[0]);
+        return EXIT_SUCCESS;
+    }
+
+    if (argc == 4) {
+        if (uppercase(argv[1]) == "RR") {
+            std::cerr << "Round Robin requires a quantum.\n";
+            print_usage(argv[0]);
+            return EXIT_FAILURE;
+        }
+        return run_simulation(argv[1], argv[2], argv[3], "1");
+    }
+
+    if (argc == 5) {
+        if (uppercase(argv[1]) != "RR") {
+            std::cerr << "Only Round Robin accepts a quantum.\n";
+            print_usage(argv[0]);
+            return EXIT_FAILURE;
+        }
+        return run_simulation(argv[1], argv[2], argv[3], argv[4]);
+    }
+
+    print_usage(argv[0]);
+    return EXIT_FAILURE;
+}

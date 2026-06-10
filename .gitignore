@@ -1,0 +1,17 @@
+# C/C++ build output
+*.o
+*.obj
+*.exe
+*.out
+
+# Build directories and local executables
+/build/
+/cmake-build-*/
+/ordonnancement/prog
+/ordonnancement/scheduler_tests
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,21 +1,20 @@
-#ifndef Processus_h
-#define Processus_h
+#ifndef PROCESSUS_H
+#define PROCESSUS_H
+
 #include <string>
 #include <vector>
-using namespace std;
-class Processus{
-public:
-    string name;
-    int AT;
-    int ET;
-    char P;
 
-    Processus(){};
-    
-    static vector<vector<int> > valeurs(int nbr_proc , string);
-    static int get_numb_proc(string file);
-    
+struct Processus {
+    std::string name;
+    int arrival_time;
+    int burst_time;
+
+    Processus();
+    Processus(const std::string& process_name, int arrival, int burst);
 };
 
+bool load_processes(const std::string& file_path,
+                    std::vector<Processus>& processes,
+                    std::string& error_message);
 
-#endif /* Header_h */
+#endif
